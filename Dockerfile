@@ -4,9 +4,9 @@ FROM ghcr.io/linuxserver/baseimage-alpine-nginx:3.24
 
 ARG BUILD_DATE
 ARG VERSION
-ARG SPEEDTEST_TRACKER_VERSION
+ARG SPEEDTEST_TRACKER_VERSION=1.x
 LABEL build_version="Linuxserver.io version:- ${VERSION} Build-date:- ${BUILD_DATE}"
-LABEL maintainer="thespad"
+LABEL maintainer="melod1n"
 
 ENV HOME=/config
 
@@ -30,7 +30,7 @@ RUN \
   if [ -z ${CLI_VERSION+x} ]; then \
     CLI_VERSION=$(curl -Ls https://packagecloud.io/ookla/speedtest-cli/debian/dists/bookworm/main/binary-amd64/Packages \
     | sed -n '/Package: speedtest/,/Homepage:/p' \
-    | grep -oP 'Version: \K\S+' | cut -d. -f1-3); \
+    | grep -oP 'Version: \\K\\S+' | cut -d. -f1-3); \
   fi && \
   curl -o \
     /tmp/speedtest-cli.tgz -L \
@@ -43,13 +43,9 @@ RUN \
   if ! grep -qxF 'clear_env = no' /etc/php85/php-fpm.d/www.conf; then echo 'clear_env = no' >> /etc/php85/php-fpm.d/www.conf; fi && \
   echo "env[PATH] = /usr/local/bin:/usr/bin:/bin" >> /etc/php85/php-fpm.conf && \
   echo "*** install speedtest-tracker ***" && \
-  if [ -z ${SPEEDTEST_TRACKER_VERSION+x} ]; then \
-    SPEEDTEST_TRACKER_VERSION=$(curl -sX GET "https://api.github.com/repos/alexjustesen/speedtest-tracker/releases/latest" \
-    | jq -r '.tag_name'); \
-  fi && \
-  curl -o \
-    /tmp/speedtest-tracker.tar.gz -L \
-    "https://github.com/alexjustesen/speedtest-tracker/archive/${SPEEDTEST_TRACKER_VERSION}.tar.gz" && \
+  curl -fL \
+    "/tmp/speedtest-tracker.tar.gz" \
+    "https://github.com/melod1n/speedtest-tracker/archive/${SPEEDTEST_TRACKER_VERSION}.tar.gz" && \
   mkdir -p /app/www && \
   tar xzf \
     /tmp/speedtest-tracker.tar.gz -C \
@@ -71,7 +67,7 @@ RUN \
     echo 'upload_max_filesize = 100M'; \
     echo 'variables_order = EGPCS'; \
   } > /etc/php85/conf.d/php-misc.ini && \
-  printf "Linuxserver.io version: ${VERSION}\nBuild-date: ${BUILD_DATE}" > /build_version && \
+  printf "Linuxserver.io version: ${VERSION}\\nBuild-date: ${BUILD_DATE}" > /build_version && \
   echo "**** cleanup ****" && \
   apk del --purge build-dependencies && \
   rm -rf \
