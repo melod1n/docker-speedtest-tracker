@@ -43,8 +43,7 @@ RUN \
   if ! grep -qxF 'clear_env = no' /etc/php85/php-fpm.d/www.conf; then echo 'clear_env = no' >> /etc/php85/php-fpm.d/www.conf; fi && \
   echo "env[PATH] = /usr/local/bin:/usr/bin:/bin" >> /etc/php85/php-fpm.conf && \
   echo "*** install speedtest-tracker ***" && \
-  curl -fL \
-    "/tmp/speedtest-tracker.tar.gz" \
+  curl -fL -o /tmp/speedtest-tracker.tar.gz \
     "https://github.com/melod1n/speedtest-tracker/archive/${SPEEDTEST_TRACKER_VERSION}.tar.gz" && \
   mkdir -p /app/www && \
   tar xzf \
