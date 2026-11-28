@@ -50,6 +50,8 @@ jobs:
         run: |
           docker logout ghcr.io || true
           docker pull ghcr.io/melod1n/speedtest-tracker:latest
+          docker run --rm --entrypoint /bin/sh ghcr.io/melod1n/speedtest-tracker:latest \
+            -c 'test -f /app/www/artisan && php /app/www/artisan --version'
           app_key="base64:$(openssl rand -base64 32)"
           docker run -d --name tracker-smoke -p 8080:80 \
             -e APP_KEY="${app_key}" \
