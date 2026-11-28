@@ -45,3 +45,22 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             SPEEDTEST_TRACKER_VERSION=1.x
+
+      - name: Smoke test published container
+        run: |
+          docker pull ghcr.io/melod1n/speedtest-tracker:latest
+          app_key="base64:$(openssl rand -base64 32)"
+          docker run -d --name tracker-smoke -p 8080:80 \
+            -e APP_KEY="${app_key}" \
+            -e APP_URL=http://localhost:8080 \
+            ghcr.io/melod1n/speedtest-tracker:latest
+          for attempt in $(seq 1 60); do
+            if curl -fsS --max-time 2 http://localhost:8080/ -o /dev/null; then
+              docker rm -f tracker-smoke
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs tracker-smoke
+          docker rm -f tracker-smoke
+          exit 1
