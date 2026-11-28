@@ -30,10 +30,9 @@ RUN \
   if [ -z ${CLI_VERSION+x} ]; then \
     CLI_VERSION=$(curl -Ls https://packagecloud.io/ookla/speedtest-cli/debian/dists/bookworm/main/binary-amd64/Packages \
     | sed -n '/Package: speedtest/,/Homepage:/p' \
-    | grep -oP 'Version: \\K\\S+' | cut -d. -f1-3); \
+    | grep -oP 'Version: \K\S+' | cut -d. -f1-3); \
   fi && \
-  curl -o \
-    /tmp/speedtest-cli.tgz -L \
+  curl -fL -o /tmp/speedtest-cli.tgz \
     "https://install.speedtest.net/app/cli/ookla-speedtest-${CLI_VERSION}-linux-x86_64.tgz" && \
   tar xzf \
     /tmp/speedtest-cli.tgz -C \
@@ -57,10 +56,11 @@ RUN \
     --no-dev \
     --no-cache && \
   npm ci && npm run build && \
+  test -f /app/www/artisan && \
   echo "**** setup php opcache ****" && \
   { \
     echo 'opcache.enable_cli=1'; \
-  } > /etc/php85/conf.d/opcache-recommended.ini; \
+  } > /etc/php85/conf.d/opcache-recommended.ini && \
   { \
     echo 'post_max_size = 100M'; \
     echo 'upload_max_filesize = 100M'; \
