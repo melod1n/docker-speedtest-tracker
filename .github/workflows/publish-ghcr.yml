@@ -48,6 +48,7 @@ jobs:
 
       - name: Smoke test published container
         run: |
+          docker logout ghcr.io || true
           docker pull ghcr.io/melod1n/speedtest-tracker:latest
           app_key="base64:$(openssl rand -base64 32)"
           docker run -d --name tracker-smoke -p 8080:80 \
