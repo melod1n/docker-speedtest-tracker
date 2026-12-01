@@ -1,12 +1,7 @@
 name: Issue & PR Tracker
 
 on:
-  issues:
-    types: [opened,reopened,labeled,unlabeled,closed]
-  pull_request_target:
-    types: [opened,reopened,review_requested,review_request_removed,labeled,unlabeled,closed]
-  pull_request_review:
-    types: [submitted,edited,dismissed]
+  workflow_dispatch:
 
 permissions:
   contents: read

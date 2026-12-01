@@ -1,8 +1,6 @@
 name: External Trigger Scheduler
 
 on:
-  schedule:
-    - cron:  '56 * * * *'
   workflow_dispatch:
 
 permissions:

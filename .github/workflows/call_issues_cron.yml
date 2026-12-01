@@ -1,7 +1,5 @@
 name: Mark stale issues and pull requests
 on:
-  schedule:
-    - cron:  '20 6 * * *'
   workflow_dispatch:
 
 permissions:
